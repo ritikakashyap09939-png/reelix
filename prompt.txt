@@ -1,0 +1,8 @@
+This is the Reelix project, a CapCut-style video editor in plain HTML, CSS and JavaScript. First read all the files in this folder. Then make these improvements without breaking anything that already works:
+
+1. Make Reelix a PWA: add manifest.json, a service worker for offline use, and app icons.
+2. Add a Help button in the top bar that opens a screen with a short guide and the list of keyboard shortcuts.
+3. Add friendly error messages for: unsupported video format, very large file, microphone permission denied, and export failed.
+4. Check the whole project for bugs and fix anything broken.
+
+Do not run git commands. When done, tell me what you changed and how to test it.

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0a0c">
+<title>Reelix — Video Editor</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app-shell">
+  <!-- Onboarding / Projects screen -->
+  <div id="projectsScreen" class="screen visible">
+    <div class="screen-header">
+      <h1>Reelix</h1>
+      <div class="screen-actions">
+        <button class="btn btn-primary" id="newProjectBtn">New Project</button>
+        <button class="btn btn-ghost" id="themeToggleBtn">🌙</button>
+      </div>
+    </div>
+    <h2 class="section-title">My Projects</h2>
+    <div id="projectList" class="project-list"></div>
+    <div id="emptyProjects" class="empty">No projects yet. Create a new one to start editing.</div>
+  </div>
+
+  <!-- Editor -->
+  <div id="editorScreen" class="screen hidden">
+    <header class="topbar">
+      <div class="brand">Reelix</div>
+      <div class="topbar-left">
+        <button class="btn btn-ghost" id="undoBtn" disabled>↶ Undo</button>
+        <button class="btn btn-ghost" id="redoBtn" disabled>↷ Redo</button>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" id="helpBtn" aria-haspopup="dialog">Help</button>
+        <button class="btn btn-export" id="exportBtn" disabled>Export</button>
+        <button class="btn btn-ghost" id="themeToggleBtn2">🌙</button>
+      </div>
+    </header>
+    <div class="editor">
+      <div class="preview-area" id="previewArea">
+        <div class="ratio-frame" id="ratioFrame">
+          <div id="stickerLayer"></div>
+          <div id="overlayLayer"></div>
+          <canvas id="canvas" width="720" height="1280"></canvas>
+          <div id="emptyState">Import media to start editing</div>
+          <button class="btn btn-primary import-center-btn" id="importCenterBtn">+ Import video</button>
+        </div>
+        <div class="preview-controls">
+          <span id="curTime">-:--</span> / <span id="durTime">-:--</span>
+          <input type="range" id="scrub" min="0" max="100" value="0">
+          <button id="playBtn">▶</button>
+          <button class="btn-ghost btn-sm" id="splitBtn">Split</button>
+        </div>
+      </div>
+      <div class="timeline-area">
+        <div class="track-col" id="trackCol"></div>
+        <div class="timeline-wrap" id="timelineWrap">
+          <div class="timeline" id="timeline">
+            <div class="ruler" id="ruler"></div>
+            <div class="tracks" id="tracks">
+              <div class="track track-video" id="trackVideo"></div>
+              <div class="track track-text" id="trackText"></div>
+              <div class="track track-sticker" id="trackSticker"></div>
+              <div class="track track-overlay" id="trackOverlay"></div>
+              <div class="track track-music" id="trackMusic"></div>
+              <div class="track track-voiceover" id="trackVoiceover"></div>
+            </div>
+            <div class="playhead" id="playhead"></div>
+          </div>
+        </div>
+      </div>
+      <nav class="toolbar">
+        <button class="tab active" data-tab="edit">Edit</button>
+        <button class="tab" data-tab="audio">Audio</button>
+        <button class="tab" data-tab="text">Text</button>
+        <button class="tab" data-tab="stickers">Stickers</button>
+        <button class="tab" data-tab="overlay">Overlay</button>
+        <button class="tab" data-tab="templates">Templates</button>
+        <button class="tab" data-tab="effects">Effects</button>
+        <button class="tab" data-tab="filters">Filters</button>
+        <button class="tab" data-tab="ratio">Ratio</button>
+      </nav>
+    </div>
+    <div class="panel-overlay" id="panelOverlay">
+      <button class="panel-close" id="panelClose">✕</button>
+      <div class="panel" id="pEdit">
+        <div class="panel-header">Edit</div>
+        <h3>Video</h3>
+        <div class="row"><label>Import</label><input type="file" id="videoImport" accept="video/*,image/*"></div>
+        <div class="row"><label></label><button class="btn-ghost" id="addMediaBtn">+ Add media</button></div>
+        <div class="row"><label></label><button class="btn-ghost btn-delete" id="deleteClipBtn">Delete clip</button></div>
+        <div class="row"><label>Duplicate</label><button class="btn-ghost" id="duplicateBtn">Duplicate</button></div>
+        <h3>Transform</h3>
+        <div class="row"><label>Crop</label><button class="btn-ghost" id="cropBtn">Crop</button></div>
+        <div class="row"><label>Rotate</label><button class="btn-ghost" id="rotateBtn">Rotate 90°</button></div>
+        <div class="row"><label>Flip</label><button class="btn-ghost" id="flipHBtn">Flip H</button><button class="btn-ghost" id="flipVBtn">Flip V</button></div>
+        <div class="row"><label>Speed</label><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+        <div class="row"><label>Trim In</label><input type="number" id="trimIn" step="0.1"></div>
+        <div class="row"><label>Trim Out</label><input type="number" id="trimOut" step="0.1"></div>
+        <div class="row"><label></label><button class="btn-ghost btn-delete" id="resetVideo">Reset</button></div>
+        <div class="row"><label></label><button class="btn-ghost" id="freezeBtn">Freeze frame</button><button class="btn-ghost" id="reverseBtn">Reverse</button></div>
+        <h3>Transition (incoming)</h3>
+        <div class="chip-group">
+          <button class="chip active" data-transition="none">None</button>
+          <button class="chip" data-transition="fade">Fade</button>
+          <button class="chip" data-transition="slide">Slide</button>
+          <button class="chip" data-transition="zoom">Zoom</button>
+        </div>
+      </div>
+      <div class="panel hidden" id="pAudio">
+        <div class="panel-header">Audio</div>
+        <h3>Music / Voiceover</h3>
+        <div class="row"><label>Import</label><input type="file" id="audioImport" accept="audio/*"></div>
+        <div class="row"><label>Volume</label><input type="range" id="audioVol" min="0" max="1" step="0.05" value="1"></div>
+        <div class="row"><label></label><button class="btn-ghost" id="audioMute">Mute</button><button class="btn-ghost" id="audioDetach">Detach</button></div>
+        <div class="row"><label>Voiceover</label><button class="btn-ghost" id="voRecordBtn">🎙 Record</button><span id="voStatus" class="hidden"></span></div>
+        <div class="row"><label>VO volume</label><input type="range" id="voVol" min="0" max="1" step="0.05" value="1"><button class="btn-ghost btn-delete" id="deleteVoiceoverBtn">Delete</button></div>
+        <div class="row"><label>Fade in</label><input type="number" id="fadeIn" step="0.1"></div>
+        <div class="row"><label>Fade out</label><input type="number" id="fadeOut" step="0.1"></div>
+        <h3>Voice effects</h3>
+        <div class="chip-group">
+          <button class="chip active" data-voice="none">None</button>
+          <button class="chip" data-voice="deep">Deep</button>
+          <button class="chip" data-voice="chipmunk">Chipmunk</button>
+          <button class="chip" data-voice="robot">Robot</button>
+          <button class="chip" data-voice="echo">Echo</button>
+        </div>
+        <h3>Sound effects</h3>
+        <div class="chip-group" id="sfxGroup">
+          <button class="chip" data-sfx="whoosh">Whoosh</button>
+          <button class="chip" data-sfx="pop">Pop</button>
+          <button class="chip" data-sfx="click">Click</button>
+        </div>
+        <div class="row"><label>Beats</label><button class="btn-ghost" id="beatMarkBtn">Mark beats</button><button class="btn-ghost" id="clearBeatsBtn">Clear beats</button></div>
+      </div>
+      <div class="panel hidden" id="pText">
+        <div class="panel-header">Text</div>
+        <button class="btn-ghost primary" id="addTextBtn">+ Add Text</button>
+        <div id="textProps" class="hidden">
+          <h3>Style</h3>
+          <div class="row"><label>Content</label><input type="text" id="textContent"></div>
+          <div class="row"><label>Font</label><select id="textFont"><option value="system">System</option><option value="mono">Mono</option><option value="serif">Serif</option><option value="rounded">Rounded</option></select></div>
+          <div class="row"><label>Color</label><input type="color" id="textColor" value="#ffffff"></div>
+          <div class="row"><label>Outline</label><input type="color" id="textOutline" value="#000000"></div>
+          <div class="row"><label>Shadow</label><input type="color" id="textShadow" value="#000000"></div>
+          <div class="row"><label>BG</label><input type="color" id="textBg" value="#000000"></div>
+          <div class="row"><label>Align</label><select id="textAlign"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></div>
+          <div class="row"><label>Size</label><input type="range" id="textSize" min="12" max="200" step="2" value="48"></div>
+          <div class="row"><label>Animation</label><select id="textAnim"><option value="pop">Pop</option><option value="fade">Fade</option><option value="slide">Slide</option><option value="typing">Typing</option><option value="bounce">Bounce</option></select></div>
+          <div class="row"><label>Start</label><input type="number" id="textStart" step="0.1"></div>
+          <div class="row"><label>End</label><input type="number" id="textEnd" step="0.1"></div>
+          <div class="row"><label>X</label><input type="number" id="textX" step="0.01" min="0" max="1"></div>
+          <div class="row"><label>Y</label><input type="number" id="textY" step="0.01" min="0" max="1"></div>
+          <div class="row"><label></label><button class="btn-ghost" id="autoCaptionsBtn">Auto captions</button><button class="btn-ghost btn-srt" id="exportSrtBtn">Export SRT</button></div>
+          <button class="btn-ghost btn-delete" id="deleteTextBtn">Delete clip</button>
+        </div>
+        <h3>Text templates</h3>
+        <div class="chip-group" id="textTemplateGroup">
+          <button class="chip" data-tpl="title">Title</button>
+          <button class="chip" data-tpl="lower">Lower third</button>
+          <button class="chip" data-tpl="sub">Subtitle</button>
+        </div>
+      </div>
+      <div class="panel hidden" id="pStickers">
+        <div class="panel-header">Stickers</div>
+        <button class="btn-ghost primary" id="addStickerBtn">+ Add Sticker</button>
+        <div id="stickerProps" class="hidden">
+          <h3>Sticker</h3>
+          <div class="row"><label>Emoji</label><input type="text" id="stickerEmoji" maxlength="2"></div>
+          <div class="row"><label>Scale</label><input type="range" id="stickerScale" min="0.5" max="3" step="0.1" value="1.2"></div>
+          <div class="row"><label>Opacity</label><input type="range" id="stickerOpacity" min="0" max="1" step="0.05" value="1"></div>
+          <div class="row"><label>Start</label><input type="number" id="stickerStart" step="0.1"></div>
+          <div class="row"><label>End</label><input type="number" id="stickerEnd" step="0.1"></div>
+          <div class="row"><label>X</label><input type="number" id="stickerX" step="0.01" min="0" max="1"></div>
+          <div class="row"><label>Y</label><input type="number" id="stickerY" step="0.01" min="0" max="1"></div>
+          <button class="btn-ghost btn-delete" id="deleteStickerBtn">Delete sticker</button>
+        </div>
+        <h3>Emojis</h3>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+      <div class="panel hidden" id="pOverlay">
+        <div class="panel-header">Overlay (PiP)</div>
+        <div class="row"><label>Add overlay</label><input type="file" id="overlayImport" accept="video/*,image/*"></div>
+        <div class="row"><label>Opacity</label><input type="range" id="overlayOpacity" min="0" max="1" step="0.05" value="1"></div>
+        <div class="row"><label>Blend</label><select id="overlayBlend"><option value="source-over">Normal</option><option value="screen">Screen</option><option value="multiply">Multiply</option><option value="overlay">Overlay</option></select></div>
+        <div class="row"><label>Mask</label><select id="overlayMask"><option value="none">None</option><option value="circle">Circle</option><option value="rectangle">Rectangle</option><option value="heart">Heart</option></select></div>
+        <div id="overlayProps" class="hidden">
+          <h3>Overlay</h3>
+          <div class="row"><label>Scale</label><input type="range" id="overlayScale" min="0.1" max="3" step="0.05" value="1"></div>
+          <div class="row"><label>X</label><input type="number" id="overlayX" step="0.01" min="0" max="1"></div>
+          <div class="row"><label>Y</label><input type="number" id="overlayY" step="0.01" min="0" max="1"></div>
+          <div class="row"><label>Start</label><input type="number" id="overlayStart" step="0.1"></div>
+          <div class="row"><label>End</label><input type="number" id="overlayEnd" step="0.1"></div>
+          <button class="btn-ghost btn-delete" id="deleteOverlayBtn">Delete overlay</button>
+        </div>
+      </div>
+      <div class="panel hidden" id="pTemplates">
+        <div class="panel-header">Templates</div>
+        <h3>Reel styles</h3>
+        <div class="template-grid" id="templateGrid"></div>
+      </div>
+      <div class="panel hidden" id="pEffects">
+        <div class="panel-header">Effects</div>
+        <h3>Look</h3>
+        <div class="chip-group">
+          <button class="chip active" data-filter="none">Normal</button>
+          <button class="chip" data-filter="bw">B&W</button>
+          <button class="chip" data-filter="sepia">Sepia</button>
+          <button class="chip" data-filter="negative">Negative</button>
+          <button class="chip" data-filter="blur">Blur</button>
+          <button class="chip" data-filter="bright">Bright</button>
+          <button class="chip" data-filter="contrast">Contrast</button>
+          <button class="chip" data-filter="vivid">Vivid</button>
+        </div>
+        <h3>Motion</h3>
+        <div class="chip-group">
+          <button class="chip active" data-effect="none">None</button>
+          <button class="chip" data-effect="zoom">Zoom</button>
+          <button class="chip" data-effect="pulse">Pulse</button>
+          <button class="chip" data-effect="shake">Shake</button>
+          <button class="chip" data-effect="flash">Flash</button>
+        </div>
+        <h3>Style FX</h3>
+        <div class="chip-group">
+          <button class="chip active" data-fx="none">None</button>
+          <button class="chip" data-fx="glow">Glow</button>
+          <button class="chip" data-fx="glitch">Glitch</button>
+          <button class="chip" data-fx="grain">Grain</button>
+          <button class="chip" data-fx="vintage">Vintage</button>
+        </div>
+        <h3>Chroma key</h3>
+        <div class="row"><label>Color</label><input type="color" id="chromaColor" value="#00ff00"></div>
+        <div class="row"><label>Strength</label><input type="range" id="chromaStrength" min="0" max="1" step="0.05" value="0.4"></div>
+        <h3>Stabilize / Noise</h3>
+        <div class="row"><label></label><button class="btn-ghost" id="stabilizeBtn">Stabilize</button></div>
+      </div>
+      <div class="panel hidden" id="pFilters">
+        <div class="panel-header">Filters</div>
+        <h3>Look</h3>
+        <div class="chip-group" id="filterChipGroup"></div>
+      </div>
+      <div class="panel hidden" id="pRatio">
+        <div class="panel-header">Ratio</div>
+        <h3>Aspect</h3>
+        <div class="chip-group">
+          <button class="chip active" data-ratio="9:16">9:16</button>
+          <button class="chip" data-ratio="16:9">16:9</button>
+          <button class="chip" data-ratio="1:1">1:1</button>
+          <button class="chip" data-ratio="4:5">4:5</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="helpScreen" class="screen help-screen" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="screen-header">
+      <h1 id="helpTitle">Reelix Help</h1>
+      <button class="btn btn-ghost" id="helpBackBtn">Back to editor</button>
+    </div>
+    <div class="help-content">
+      <h2>Quick guide</h2>
+      <ol>
+        <li>Create a project, then import a video or image from the Edit panel.</li>
+        <li>Use the timeline to select clips, trim their edges, and move the playhead.</li>
+        <li>Add text, stickers, audio, overlays, and effects from the toolbar panels.</li>
+        <li>Choose Export to render your finished video.</li>
+      </ol>
+      <h2>Keyboard shortcuts</h2>
+      <dl class="shortcut-list">
+        <div><dt>Space</dt><dd>Play or pause</dd></div>
+        <div><dt>S</dt><dd>Split selected clip at the playhead</dd></div>
+        <div><dt>← / →</dt><dd>Seek by 0.1 seconds</dd></div>
+        <div><dt>Delete / Backspace</dt><dd>Delete the selected item</dd></div>
+        <div><dt>Ctrl / Cmd + Z</dt><dd>Undo</dd></div>
+        <div><dt>Ctrl / Cmd + Y or Shift + Ctrl / Cmd + Z</dt><dd>Redo</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Export modal -->
+  <div id="exportModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">Export</div>
+      <div class="row"><label>Resolution</label><select id="expRes"><option value="480">480p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></div>
+      <div class="row"><label>FPS</label><select id="expFps"><option value="24">24</option><option value="30" selected>30</option><option value="60">60</option></select></div>
+      <div class="row"><label>Format</label><select id="expFormat"><option value="webm">WebM</option><option value="mp4">MP4 (if supported)</option></select></div>
+      <div class="row"><label>Quality</label><input type="range" id="expQuality" min="0.5" max="1" step="0.05" value="0.9"></div>
+      <div class="row"><label>Progress</label><div class="progress"><div id="expProgress" class="progress-bar"></div></div><span id="expProgressText">0%</span></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="exportCancel">Cancel</button>
+        <button class="btn btn-primary" id="exportConfirm">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer"></div>
+
+  <!-- MediaPipe selfie segmentation script (loaded on demand) -->
+  <script src="core.js"></script>
+  <script src="editor.js"></script>
+  <script src="timeline.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
