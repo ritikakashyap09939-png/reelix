@@ -847,3 +847,15 @@ input[type="color"] { padding: 2px; height: 28px; width: 32px; flex: 0 0 auto; b
   z-index: 50;
 }
 [data-tooltip]:hover::after { opacity: 1; }
+/* Responsive */
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+@media (max-width: 768px) {
+  .editor { flex-direction: column; }
+  .toolbar { flex-wrap: wrap; }
+  .panel { height: 75vh; }
+}
+@media (max-width: 360px) {
+  .topbar { flex-wrap: wrap; gap: 4px; }
+  .btn { padding: 6px 8px; font-size: 12px; }
+}

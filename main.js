@@ -757,3 +757,19 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     console.error('Reelix offline support could not be enabled:', error);
   });
 }
+// First-time tour
+(function(){
+  if (localStorage.getItem('reelix-tour-done')) return;
+  const steps = ['Import video','Preview and play','Timeline and split','Text and stickers','Effects and filters','Export'];
+  let i = 0;
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;max-width:320px;text-align:center;';
+  const txt = document.createElement('div'); txt.textContent = steps[i];
+  const next = document.createElement('button'); next.textContent='Next';
+  const skip = document.createElement('button'); skip.textContent='Skip';
+  box.append(txt,next,skip);
+  document.body.appendChild(box);
+  function finish(){ localStorage.setItem('reelix-tour-done','1'); box.remove(); }
+  next.onclick = ()=>{ i++; if(i>=steps.length) finish(); else txt.textContent=steps[i]; };
+  skip.onclick = finish;
+})();
